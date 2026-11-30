@@ -938,12 +938,12 @@ footer::before {
 .feedback-check input[type="checkbox"] {
     appearance: none;
     -webkit-appearance: none;
-    width: 18px;
-    height: 18px;
+    width: 15px;
+    height: 15px;
     margin: 0;
     flex-shrink: 0;
-    border: 1.5px solid var(--border);
-    border-radius: 5px;
+    border: 1.25px solid var(--border);
+    border-radius: 4px;
     background: white;
     position: relative;
     cursor: pointer;
@@ -955,7 +955,7 @@ footer::before {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: center;
-    background-size: 12px 12px;
+    background-size: 9px 9px;
 }
 .cf-turnstile, .cf-turnstile iframe { width: 100%; }
 .feedback-form button.btn {

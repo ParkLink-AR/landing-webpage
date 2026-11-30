@@ -515,13 +515,15 @@ if (preloader) {
     const bar = document.getElementById('preloaderProgress');
     const imgs = [...document.images];
     let loaded = 0;
-    const step = () => { bar.style.width = `${(++loaded / imgs.length) * 100}%`; };
-    imgs.forEach(img => {
-        if (img.complete) step();
-        else {
-            img.addEventListener('load', step, { once: true });
-            img.addEventListener('error', step, { once: true });
-        }
+    const step = () => { bar.style.width = `${(++loaded / Math.max(imgs.length, 1)) * 100}%`; };
+
+    // Esperar el evento "load" solo garantiza que se descargaron los bytes, no que ya
+    // están decodificados; sin decode() el navegador puede pintar un primer frame borroso.
+    const decoded = img => (img.decode ? img.decode().catch(() => {}) : Promise.resolve());
+    const whenReady = img => new Promise(resolve => {
+        if (img.complete && img.naturalWidth) { decoded(img).then(resolve); return; }
+        img.addEventListener('load', () => decoded(img).then(resolve), { once: true });
+        img.addEventListener('error', resolve, { once: true });
     });
 
     const start = performance.now();
@@ -537,8 +539,8 @@ if (preloader) {
             setTimeout(() => preloader.remove(), 1000);
         }, Math.max(0, 900 - (performance.now() - start)));
     };
-    if (document.readyState === 'complete') finish();
-    else addEventListener('load', finish);
+
+    Promise.all(imgs.map(img => whenReady(img).then(step))).then(finish);
     setTimeout(finish, 8000);
 }
 </script>
