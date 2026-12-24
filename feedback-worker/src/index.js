@@ -44,7 +44,8 @@ function escapeHtml(s) {
 
 async function sendDigest(env) {
     const { results: rows } = await env.DB.prepare(
-        "SELECT id, nombre, vine_por, comentario, created_at FROM comments WHERE emailed = 0 ORDER BY created_at ASC"
+        // created_at is stored in UTC; show it in Argentina time (UTC-3, no DST)
+        "SELECT id, nombre, vine_por, comentario, datetime(created_at, '-3 hours') AS created_at FROM comments WHERE emailed = 0 ORDER BY created_at ASC"
     ).all();
 
     if (!rows.length) {
@@ -88,7 +89,7 @@ async function sendDigest(env) {
         body: JSON.stringify({
             sender: { email: env.DIGEST_SENDER },
             to: recipients,
-            subject: `ParkLink — ${rows.length} comentario(s) nuevo(s) de la presentación`,
+            subject: `${rows.length} comentario(s) nuevo(s) de la presentación`,
             htmlContent: html,
         }),
     });
